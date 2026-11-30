@@ -181,6 +181,20 @@ public class Etablissement {
     private Integer zoneRayonMetres;
 
     /**
+     * Téléphone de confiance exigé : un émargement n'est accepté que signé par le téléphone que
+     * l'administration a validé pour cet enseignant. Suppose une zone d'émargement définie.
+     */
+    @Builder.Default
+    @Column(name = "telephone_exige", nullable = false)
+    private boolean telephoneExige = false;
+
+    @Column(name = "telephone_exige_le")
+    private LocalDateTime telephoneExigeLe;
+
+    @Column(name = "telephone_exige_par")
+    private String telephoneExigePar;
+
+    /**
      * Rapprochement avec les listes officielles de l'État (MESRS, MENA) : reconnu d'office si son
      * nom y figure sans ambiguïté, sinon à vérifier par la plateforme.
      */

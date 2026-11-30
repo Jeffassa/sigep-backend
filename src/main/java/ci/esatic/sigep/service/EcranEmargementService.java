@@ -59,6 +59,11 @@ public class EcranEmargementService {
     @Transactional
     public void retirerZone() {
         Etablissement e = courant();
+        if (e.isTelephoneExige()) {
+            throw new MetierException("ZONE_REQUISE",
+                    "La zone reste obligatoire tant que le téléphone de confiance est exigé : "
+                            + "désactivez-le d'abord, page Téléphones de confiance.");
+        }
         e.setZoneLatitude(null);
         e.setZoneLongitude(null);
         e.setZoneRayonMetres(null);

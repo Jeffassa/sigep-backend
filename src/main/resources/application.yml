@@ -183,6 +183,14 @@ app:
     refresh-seconds: ${QR_REFRESH_SECONDS:30}
   rapports:
     dossier: ${RAPPORTS_DOSSIER:rapports}
+  telephone:
+    # Téléphone de confiance : l'application officielle, reconnue dans le certificat d'attestation
+    # d'Android par son identifiant et par le SHA-256 du certificat qui signe l'APK (plusieurs
+    # valeurs possibles, séparées par des virgules : ajouter le nouveau avant de changer de clé).
+    paquet: ${TELEPHONE_PAQUET:ci.esatic.sigep}
+    certificats-appli: ${TELEPHONE_CERTIFICATS_APPLI:66a6acae0e9cdabb896bf3c3bb2c8b228c67d0ba3f72dbe0e5a75b7a5c537af0}
+    # Liste des certificats d'attestation révoqués, publiée par Google, relue une fois par jour.
+    revocation-active: ${TELEPHONE_REVOCATION_ACTIVE:true}
   mail:
     # Désactivé par défaut : les notifications sont seulement journalisées tant
     # que MAIL_ENABLED=true et un SMTP ne sont pas fournis.

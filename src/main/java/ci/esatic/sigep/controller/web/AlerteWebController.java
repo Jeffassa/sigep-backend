@@ -33,6 +33,7 @@ public class AlerteWebController {
     private final ci.esatic.sigep.repository.EmargementRepository emargementRepository;
     private final ci.esatic.sigep.service.EmargementService emargementService;
     private final ci.esatic.sigep.service.SeanceService seanceService;
+    private final ci.esatic.sigep.repository.TelephoneConfianceRepository telephoneRepository;
 
     @GetMapping("/admin/alertes")
     public String alertes(Model model) {
@@ -45,6 +46,8 @@ public class AlerteWebController {
         model.addAttribute("emargementsHorsLigne",
                 emargementRepository.findEmargementsHorsLigneEnAttente().stream().limit(50).toList());
         model.addAttribute("seancesAValider", seanceService.getSeancesAValider());
+        model.addAttribute("telephonesEnAttente",
+                telephoneRepository.countByStatut(ci.esatic.sigep.entity.StatutTelephone.EN_ATTENTE));
         model.addAttribute("salles", salleRepository.findAll());
         return "admin/alertes";
     }

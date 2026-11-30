@@ -46,6 +46,15 @@ public enum TypeEvenement {
     /** Plafond mensuel d'émargements hors-ligne atteint par un enseignant. */
     PLAFOND_HORS_LIGNE("Plafond hors-ligne atteint"),
 
+    /** Émargement refusé : il n'est pas signé par le téléphone de confiance de l'enseignant. */
+    TELEPHONE_NON_RECONNU("Téléphone non reconnu"),
+
+    /** Activation d'un téléphone déjà enregistré pour un autre enseignant du même établissement. */
+    TELEPHONE_PARTAGE("Téléphone partagé"),
+
+    /** Activation refusée : clé illisible, ou signature qui ne correspond pas à la clé présentée. */
+    TELEPHONE_ACTIVATION_REFUSEE("Activation de téléphone refusée"),
+
     /** Compte authentifié sans établissement rattaché : anomalie d'isolation. */
     ACCES_SANS_ETABLISSEMENT("Accès sans établissement"),
 

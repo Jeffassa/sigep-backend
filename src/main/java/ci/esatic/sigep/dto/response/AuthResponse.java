@@ -33,5 +33,8 @@ public class AuthResponse {
     /** L'établissement de travail vérifie la position du téléphone à l'émargement. */
     private boolean positionExigee;
 
+    /** L'établissement de travail n'accepte que les émargements signés par le téléphone de confiance. */
+    private boolean telephoneExige;
+
     public record EtablissementAccessible(Long id, String nom) {}
 }

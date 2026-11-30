@@ -8,7 +8,7 @@
 <main class="max-w-[1240px] mx-auto px-5 md:px-8 py-10 pb-36">
 
     <section class="mb-8" data-reveal
-             th:with="total=${seancesNonEmargees.size() + rattrapagesEnAttente.size() + emargementsHorsLigne.size() + enseignantsEnAttente.size() + seancesAValider.size()}">
+             th:with="total=${seancesNonEmargees.size() + rattrapagesEnAttente.size() + emargementsHorsLigne.size() + enseignantsEnAttente.size() + seancesAValider.size() + telephonesEnAttente}">
         <p class="surtitre">Alertes</p>
         <h1 class="phrase-du-jour mt-0" th:if="${total == 0}">Rien n'attend de décision.</h1>
         <h1 class="phrase-du-jour mt-0" th:if="${total == 1}"><span class="surligne">Une chose</span> attend votre décision.</h1>
@@ -121,6 +121,22 @@
                 </tr>
                 </tbody>
             </table>
+        </div>
+    </section>
+
+    <!-- Téléphones de confiance présentés par les enseignants -->
+    <section th:if="${telephonesEnAttente > 0}" class="chapitre" data-reveal>
+        <div class="chapitre-tete">
+            <div>
+                <h2 class="titre-section">Téléphones de confiance à valider</h2>
+                <p class="chapitre-note mb-0">
+                    <span th:text="${telephonesEnAttente == 1 ? 'Un enseignant a présenté son téléphone.' : telephonesEnAttente + ' enseignants ont présenté leur téléphone.'}"></span>
+                    L'administrateur de l'établissement le valide, en comparant le code affiché par l'application.</p>
+            </div>
+            <a th:if="${menu == null}" th:href="@{/admin/telephones#demandes}"
+               class="btn btn-ink h-9 px-3 rounded-lg text-[12px] font-medium inline-flex items-center gap-1">
+                <span class="material-symbols-rounded text-[16px]">verified_user</span> Voir les demandes
+            </a>
         </div>
     </section>
 

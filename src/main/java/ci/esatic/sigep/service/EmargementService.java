@@ -38,6 +38,7 @@ public class EmargementService {
     private final QrReplayGuard qrReplayGuard;
     private final ci.esatic.sigep.mapper.EmargementMapper emargementMapper;
     private final JournalSecuriteService journalSecurite;
+    private final TelephoneConfianceService telephoneConfiance;
 
     // C2 : plafond mensuel d'émargements hors-ligne par enseignant + ancienneté max d'une séance
     // synchronisable. Valeurs par défaut inline (utilisées aussi par les tests unitaires sans Spring).
@@ -55,7 +56,8 @@ public class EmargementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Seance", "id", request.getSeanceId()));
 
         Etablissement etab = etablissementDe(enseignant);
-        boolean enRetard = validerRegles(enseignant, seance, request.getQrToken(), etab, request.position());
+        Controle controle = validerRegles(enseignant, seance, request.getQrToken(), etab, request.position(),
+                request.getTelephone());
         validerSignature(request.getSignatureBase64());
 
         seance.setStatut(StatutSeance.EMARGE);
@@ -65,9 +67,10 @@ public class EmargementService {
                 .seance(seance)
                 .enseignant(enseignant)
                 .dateHeure(LocalDateTime.now(zoneDe(etab)))
-                .enRetard(enRetard)
+                .enRetard(controle.enRetard())
                 .signatureBase64(request.getSignatureBase64())
                 .qrTokenUtilise(request.getQrToken())
+                .telephoneId(controle.telephoneId())
                 .build();
 
         emargement = emargementRepository.save(emargement);
@@ -129,6 +132,9 @@ public class EmargementService {
         boolean enRetard = verifierFenetreScan(seance, etab, qr.emisLe(), zone);
         // Position relevée au moment du scan, gardée chiffrée dans la file du téléphone.
         verifierPosition(etab, enseignant, request.position());
+        // Signature du téléphone de confiance, faite au moment du scan.
+        Long telephoneId = telephoneConfiance.verifierEmargement(enseignant, etab, seance.getId(),
+                request.getQrToken(), request.position(), request.getTelephone());
         // Règle 6 : anti-rejeu — un même QR ne sert qu'une fois par enseignant.
         if (!qrReplayGuard.tryConsume(enseignant.getId(), qr.jti())) {
             journaliserRefus(ci.esatic.sigep.entity.TypeEvenement.QR_REJOUE,
@@ -152,6 +158,7 @@ public class EmargementService {
                 .valide(false)
                 .signatureBase64(request.getSignatureBase64())
                 .qrTokenUtilise(request.getQrToken())
+                .telephoneId(telephoneId)
                 .build();
 
         emargement = emargementRepository.save(emargement);
@@ -320,9 +327,13 @@ public class EmargementService {
         }
     }
 
+    /** Issue des contrôles en ligne : émargement tardif, et téléphone de confiance qui l'a signé. */
+    private record Controle(boolean enRetard, Long telephoneId) {}
+
     /** Règles d'émargement EN LIGNE : communes + QR frais + appartenance tenant + anti-rejeu. */
-    private boolean validerRegles(Enseignant enseignant, Seance seance, String qrToken, Etablissement etab,
-                                  ZoneEmargement.Position position) {
+    private Controle validerRegles(Enseignant enseignant, Seance seance, String qrToken, Etablissement etab,
+                                   ZoneEmargement.Position position,
+                                   ci.esatic.sigep.dto.request.PreuveTelephone preuve) {
         boolean enRetard = validerReglesCommunes(enseignant, seance, etab);
 
         // Lecture UNIQUE du QR (une seule vérification de signature pour les 3 contrôles).
@@ -345,6 +356,11 @@ public class EmargementService {
         // Contrôlée avant l'anti-rejeu : un refus ne consomme pas le QR.
         verifierPosition(etab, enseignant, position);
 
+        // Regle 5quater : signé par le téléphone de confiance, si l'établissement l'exige. Avant
+        // l'anti-rejeu, lui aussi : un refus laisse le QR utilisable depuis le bon téléphone.
+        Long telephoneId = telephoneConfiance.verifierEmargement(enseignant, etab, seance.getId(), qrToken,
+                position, preuve);
+
         // Regle 6 : anti-rejeu — un meme token ne peut servir qu'une fois par enseignant
         if (!qrReplayGuard.tryConsume(enseignant.getId(), qr.jti())) {
             journaliserRefus(ci.esatic.sigep.entity.TypeEvenement.QR_REJOUE,
@@ -353,7 +369,7 @@ public class EmargementService {
             throw new MetierException("QR_DEJA_UTILISE", "Ce QR a deja ete utilise. Rescannez le code affiche.");
         }
 
-        return enRetard;
+        return new Controle(enRetard, telephoneId);
     }
 
     /**

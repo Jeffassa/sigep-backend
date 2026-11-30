@@ -24,6 +24,7 @@ public class AlerteService {
     private final DemandeRattrapageRepository rattrapageRepository;
     private final EnseignantRepository enseignantRepository;
     private final ci.esatic.sigep.repository.EmargementRepository emargementRepository;
+    private final ci.esatic.sigep.repository.TelephoneConfianceRepository telephoneRepository;
 
     /**
      * Le compteur est affiché sur toutes les pages de l'administration : le recalculer à chaque
@@ -54,6 +55,8 @@ public class AlerteService {
                 + enseignantRepository.countByStatut(StatutEnseignant.PENDING)
                 // Hors-ligne EN ATTENTE de validation (actionnable) — pas le cumul historique.
                 + emargementRepository.countByHorsLigneTrueAndValideFalse()
-                + seanceRepository.countByStatut(ci.esatic.sigep.entity.StatutSeance.A_VALIDER);
+                + seanceRepository.countByStatut(ci.esatic.sigep.entity.StatutSeance.A_VALIDER)
+                // Téléphones de confiance à valider.
+                + telephoneRepository.countByStatut(ci.esatic.sigep.entity.StatutTelephone.EN_ATTENTE);
     }
 }

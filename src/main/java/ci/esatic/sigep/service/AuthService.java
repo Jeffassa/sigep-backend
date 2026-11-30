@@ -146,6 +146,7 @@ public class AuthService {
                         .toList())
                 .mustChangePassword(user.isMustChangePassword())
                 .positionExigee(user.getEtablissement() != null && user.getEtablissement().isZoneDefinie())
+                .telephoneExige(user.getEtablissement() != null && user.getEtablissement().isTelephoneExige())
                 .build();
     }
 

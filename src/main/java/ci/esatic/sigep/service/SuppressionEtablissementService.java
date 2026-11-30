@@ -21,6 +21,8 @@ public class SuppressionEtablissementService {
     public void supprimerToutesLesDonnees(Long etablissementId) {
         // 1) Enfants (référencent séances et/ou enseignants)
         exec("DELETE FROM emargements WHERE etablissement_id = :id", etablissementId);
+        // Téléphones de confiance (référencés par les émargements, référencent les enseignants).
+        exec("DELETE FROM telephones_confiance WHERE etablissement_id = :id", etablissementId);
         exec("DELETE FROM demandes_rattrapage WHERE etablissement_id = :id", etablissementId);
         exec("DELETE FROM rapports_pdf WHERE etablissement_id = :id", etablissementId);
         // 2) Séances (référencent enseignants, matières, classes, salles)

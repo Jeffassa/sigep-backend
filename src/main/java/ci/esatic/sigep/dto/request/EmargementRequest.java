@@ -29,6 +29,10 @@ public class EmargementRequest {
     // Android signale une position fournie par une application de simulation.
     private Boolean positionSimulee;
 
+    // Signature du téléphone de confiance : séance, QR et position, signés par la clé de sa puce.
+    @jakarta.validation.Valid
+    private PreuveTelephone telephone;
+
     public ci.esatic.sigep.service.ZoneEmargement.Position position() {
         return new ci.esatic.sigep.service.ZoneEmargement.Position(latitude, longitude, precisionMetres, positionSimulee);
     }

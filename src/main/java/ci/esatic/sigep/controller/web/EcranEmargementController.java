@@ -78,7 +78,12 @@ public class EcranEmargementController {
                                         RedirectAttributes flash) {
         if (etablissementCourantService.courant() == null) return new RedirectView("/admin/ecran-emargement?indispo=1");
         if (retirer != null) {
-            ecranEmargementService.retirerZone();
+            try {
+                ecranEmargementService.retirerZone();
+            } catch (MetierException ex) {
+                flash.addFlashAttribute("zoneObligatoire", true);
+                return new RedirectView("/admin/ecran-emargement#zone");
+            }
             return new RedirectView("/admin/ecran-emargement?zoneRetiree=1#zone");
         }
         String saisie = coordonnees == null ? "" : coordonnees.trim();

@@ -232,6 +232,9 @@
             <a th:if="${accesSuspendu != true and qrDisplayUrl != null and (menu == null or menu.contains('messages'))}" class="palette-item" th:href="@{/admin/ecran-emargement}"
                data-key="qr code ecran emargement salle affichage scanner presence kiosque cle regenerer">
                 <span class="material-symbols-rounded">qr_code_2</span><span>Écran d'émargement (QR de salle)</span></a>
+            <a th:if="${accesSuspendu != true and menu == null}" class="palette-item" th:href="@{/admin/telephones}"
+               data-key="telephones de confiance telephone empreinte valider appareil fraude identite emargement">
+                <span class="material-symbols-rounded">verified_user</span><span>Téléphones de confiance</span></a>
             <button type="button" class="palette-item" data-action="deconnexion"
                     data-key="deconnexion logout sortir quitter"
                     style="width:calc(100% - 16px);border:0;background:transparent;font:inherit;cursor:pointer;text-align:left;">

@@ -43,6 +43,8 @@ class EmargementServiceTest {
     @Mock private ci.esatic.sigep.repository.EtablissementRepository etablissementRepository;
     // Le journal est un temoin : non mocke, son appel ferait echouer le scenario teste.
     @Mock private JournalSecuriteService journalSecurite;
+    // Téléphone de confiance non exigé par défaut : le contrôle renvoie null, rien ne change.
+    @Mock private TelephoneConfianceService telephoneConfiance;
     // Mapper RÉEL (impl MapStruct générée) pour que les réponses soient effectivement mappées.
     @org.mockito.Spy private ci.esatic.sigep.mapper.EmargementMapper emargementMapper =
             new ci.esatic.sigep.mapper.EmargementMapperImpl();
