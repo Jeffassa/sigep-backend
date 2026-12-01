@@ -104,24 +104,46 @@
     }
 
     var media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', function () {
+    media.add('(prefers-reduced-motion: no-preference)', function (contexte) {
 
         /* ----- L'en-tête : la page s'ouvre ----- */
         var ouverture = gsap.timeline({ defaults: { ease: 'power3.out' }, paused: !ouvertureAttendue });
         ouverture
-            // Le logo : un trait se dresse, « SIGEP » sort de derrière lui, puis le trait s'efface.
-            // Le mot est coupé à gauche (voir .marque-mot) : il naît au ras du trait.
-            .fromTo('.marque-barre', { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: 'power2.out' }, 0)
+            // Le logo : un trait se dresse, « SIGEP » sort de derrière lui, puis le trait s'efface,
+            // le tout en un peu plus d'une seconde. Le mot est coupé à gauche (voir .marque-mot) : il
+            // naît au ras du trait.
+            .fromTo('.marque-barre', { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power2.out' }, 0)
             .fromTo('.marque-mot', { xPercent: -105, clipPath: 'inset(-0.3em -0.3em -0.3em 105%)' },
-                { xPercent: 0, clipPath: 'inset(-0.3em -0.3em -0.3em 0%)', duration: 1.8, ease: 'power3.inOut' }, 0.7)
-            .to('.marque-barre', { scaleY: 0, opacity: 0, duration: 0.6, ease: 'power2.in' }, 2.9)
+                { xPercent: 0, clipPath: 'inset(-0.3em -0.3em -0.3em 0%)', duration: 0.9, ease: 'power3.inOut' }, 0.25)
+            .to('.marque-barre', { scaleY: 0, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.15)
             .fromTo('.nav > a:not(.marque)', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05 }, 0)
             .fromTo('.accroche .sur', { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%', duration: 0.7, ease: 'power2.inOut' }, 0.35)
             .fromTo('.accroche-texte .corps', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, 0.45)
             .fromTo('.appel', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, 0.6)
             .fromTo('.fiche-qr', { opacity: 0, y: -70, rotation: -12 },
                 { opacity: 1, y: 0, rotation: 2.2, duration: 1.2, ease: 'back.out(1.5)' }, 0.3);
-        if (!ouvertureAttendue) ouverture.progress(1);     // tout est déjà en place
+        // Puis le logo flotte, sans fin : il monte et descend de quelques pixels en penchant à peine.
+        // Les deux gestes n'ont pas le même rythme, pour que le mouvement ne se répète pas à
+        // l'identique. Nommée dans le contexte, la fonction y rattache ses animations, bien qu'elle
+        // ne s'exécute qu'à la fin de l'ouverture : si le visiteur demande ensuite moins de
+        // mouvement, le logo s'arrête avec le reste.
+        var flotte = false;
+        var flotter = contexte.add('flotter', function () {
+            var logo = document.querySelector('.nav .marque');
+            if (flotte || !logo) return;
+            flotte = true;
+            gsap.timeline({ defaults: { ease: 'sine.inOut', force3D: false } })
+                .to(logo, { y: -4, duration: 1.1 })
+                .to(logo, { y: 4, duration: 2.2, repeat: -1, yoyo: true });
+            gsap.timeline({ defaults: { ease: 'sine.inOut', force3D: false } })
+                .to(logo, { rotation: -1, duration: 1.6 })
+                .to(logo, { rotation: 1, duration: 3.2, repeat: -1, yoyo: true });
+        });
+        ouverture.call(flotter);
+        if (!ouvertureAttendue) {
+            ouverture.progress(1);      // tout est déjà en place
+            flotter();
+        }
         racine.classList.remove('mouvement');      // la main passe à GSAP
 
         // En descendant, la fiche du QR remonte un peu plus vite que le texte : un léger relief.
