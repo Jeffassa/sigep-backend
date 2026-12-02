@@ -138,6 +138,75 @@
         </div>
     </section>
 
+    <!-- La fréquentation du site public : combien viennent, d'où, et ce qui en sort en inscriptions.
+         Chiffres lus après l'affichage (plateforme-frequentation.js) : la page ne gagne aucune requête. -->
+    <section id="frequentation" class="chapitre frequentation" data-reveal aria-busy="true">
+        <div class="chapitre-tete">
+            <h2 class="titre-section">Fréquentation du site</h2>
+            <div class="onglets" role="group" aria-label="Période de la fréquentation">
+                <button type="button" data-jours="7" aria-pressed="false">7 jours</button>
+                <button type="button" data-jours="30" class="actif" aria-pressed="true">30 jours</button>
+                <button type="button" data-jours="90" aria-pressed="false">90 jours</button>
+            </div>
+        </div>
+        <p class="chapitre-note" data-frequentation-note>Mesurée par SIGEP lui-même, sans cookie ni service extérieur.</p>
+        <div class="releve" style="margin-bottom:0">
+            <div>
+                <p class="releve-libelle">Visites</p>
+                <p class="releve-chiffre" data-total="visites">—</p>
+                <p class="releve-note" data-evolution="visites">&nbsp;</p>
+            </div>
+            <div>
+                <p class="releve-libelle">Visiteurs</p>
+                <p class="releve-chiffre" data-total="visiteurs">—</p>
+                <p class="releve-note" data-evolution="visiteurs">&nbsp;</p>
+            </div>
+            <div>
+                <p class="releve-libelle">Pages vues</p>
+                <p class="releve-chiffre" data-total="pages">—</p>
+                <p class="releve-note" data-evolution="pages">&nbsp;</p>
+            </div>
+            <div>
+                <p class="releve-libelle">Inscriptions</p>
+                <p class="releve-chiffre" data-total="inscriptions">—</p>
+                <p class="releve-note" data-evolution="inscriptions">&nbsp;</p>
+            </div>
+            <div>
+                <p class="releve-libelle">Téléchargements de l'app</p>
+                <p class="releve-chiffre" data-total="telechargements">—</p>
+                <p class="releve-note" data-evolution="telechargements">&nbsp;</p>
+            </div>
+        </div>
+        <div class="feuille px-3" style="border-top:0">
+            <div id="chartFrequentation" style="height:280px;width:100%" role="img" aria-label="Visites et pages vues par jour"></div>
+        </div>
+        <details class="frequentation-detail">
+            <summary>Voir les chiffres jour par jour</summary>
+            <div class="overflow-x-auto">
+                <table class="registre" data-mobile-keep="2">
+                    <thead><tr><th>Jour</th><th>Visites</th><th>Visiteurs</th><th>Pages vues</th><th>Inscriptions</th><th>Téléchargements</th></tr></thead>
+                    <tbody data-frequentation-jours></tbody>
+                </table>
+            </div>
+        </details>
+        <div class="frequentation-parts">
+            <div>
+                <h3 class="frequentation-titre">D'où viennent les visiteurs</h3>
+                <ol class="rangs" data-parts="sources"></ol>
+            </div>
+            <div>
+                <h3 class="frequentation-titre">Pages les plus vues</h3>
+                <ol class="rangs" data-parts="pagesVues"></ol>
+            </div>
+            <div>
+                <h3 class="frequentation-titre">Appareils des visiteurs</h3>
+                <ol class="rangs" data-parts="appareils"></ol>
+                <h3 class="frequentation-titre" data-campagnes-titre hidden>Liens de campagne</h3>
+                <ol class="rangs" data-parts="campagnes" hidden></ol>
+            </div>
+        </div>
+    </section>
+
     <section th:if="${!paiementsAVerifier.isEmpty()}" class="note note-alerte note-bloc mb-8" data-reveal>
         <p class="font-medium" th:text="${paiementsAVerifier.size()} + ' transaction(s) à vérifier : le fournisseur n\'a pas donné de verdict clair. Ouvrez-en une, contrôlez-la chez lui, puis classez-la.'">Transactions à vérifier</p>
         <ul class="mt-2">
@@ -547,6 +616,11 @@
     });
 })();
 /*]]>*/
+</script>
+<!-- Fréquentation du site : le fichier déclare le bloc, la ligne suivante le monte à chaque affichage. -->
+<script th:nonce="${cspNonce}" data-page-script th:src="@{/js/plateforme-frequentation.js}" src="/js/plateforme-frequentation.js"></script>
+<script th:nonce="${cspNonce}" data-page-script th:inline="none">
+if (window.SigepFrequentation) window.SigepFrequentation.monter();
 </script>
 
 </body>

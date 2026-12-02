@@ -36,6 +36,8 @@
     <meta name="twitter:image" th:content="${baseUrl} + '/images/og-sigep.png?v=3'"/>
     <script th:nonce="${cspNonce}" th:if="${plausibleDomain}" defer th:data-domain="${plausibleDomain}"
             src="https://plausible.io/js/script.js"></script>
+    <!-- Fréquentation mesurée par SIGEP lui-même : ni cookie, ni service tiers (voir frequentation.js) -->
+    <script th:nonce="${cspNonce}" defer th:src="@{/js/frequentation.js}" src="/js/frequentation.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..700&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>

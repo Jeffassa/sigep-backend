@@ -376,3 +376,34 @@ html.dark .etat-verifier { color: var(--c-accent-ink); }
 .annuaire-info { font: 12px/16px 'DM Mono', monospace; color: var(--c-muted); }
 @keyframes annuaire-ouvre { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .annuaire-liste { animation: none; } }
+
+/* Fréquentation du site, sur le tableau de bord de la plateforme.
+   Les onglets de période sont des boutons : ils changent les chiffres, pas la page. */
+.onglets button { display: flex; align-items: center; height: 40px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--c-muted); background: none; border: 0; cursor: pointer; }
+.onglets button:hover { color: var(--c-ink); }
+.onglets button.actif { background: var(--c-ink); color: var(--c-bg); }
+.onglets button:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+/* Pendant le rechargement, l'ancien rendu reste en place, estompé : ni saut, ni écran vide. */
+.frequentation .releve, .frequentation .feuille, .frequentation .frequentation-parts { transition: opacity .2s; }
+.frequentation[aria-busy="true"] .releve, .frequentation[aria-busy="true"] .feuille,
+.frequentation[aria-busy="true"] .frequentation-parts { opacity: .55; }
+.frequentation-detail { margin-top: 12px; }
+.frequentation-detail summary { cursor: pointer; font-size: 14px; line-height: 20px; color: var(--c-muted); }
+.frequentation-detail summary:hover { color: var(--c-ink); }
+.frequentation-detail table { margin-top: 8px; }
+.frequentation-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 40px; margin-top: 28px; }
+@media (max-width: 960px) { .frequentation-parts { grid-template-columns: 1fr; } }
+.frequentation-titre { margin: 0 0 6px; font: 13px/18px 'DM Mono', monospace; color: var(--c-muted); }
+/* Une liste classée : le nom, le nombre, puis une barre fine partant de la même ligne de base. */
+.rangs { list-style: none; margin: 0 0 24px; padding: 0; }
+.rangs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--c-line); }
+.rangs .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--c-ink); }
+.rangs .valeur { font: 13px/20px 'DM Mono', monospace; font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.rangs .valeur small { margin-left: 8px; font-size: 12px; color: var(--c-muted); }
+.rangs .barre { grid-column: 1 / -1; display: block; height: 8px; background: var(--c-track); }
+.rangs .barre span { display: block; height: 100%; background: var(--c-bar1); border-radius: 0 4px 4px 0; }
+.rangs .vide { display: block; color: var(--c-muted); font-size: 14px; border-bottom: 0; }
+/* Au téléphone, les chiffres vont par deux : le cinquième, seul sur sa ligne, en prend toute la largeur. */
+@media (max-width: 640px) {
+    .frequentation .releve > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

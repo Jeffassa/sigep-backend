@@ -237,6 +237,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, ci.esatic.sigep.controller.web.ApplicationMobileController.CHEMIN).permitAll()
                         .requestMatchers("/robots.txt", "/sitemap.xml").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        // Mesure de fréquentation : le signal d'une page vue, envoyé par tout visiteur.
+                        .requestMatchers(HttpMethod.POST, ci.esatic.sigep.controller.FrequentationController.CHEMIN).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         // Onboarding SaaS : inscription publique d'un établissement (rate-limité)
                         .requestMatchers("/api/saas/**").permitAll()

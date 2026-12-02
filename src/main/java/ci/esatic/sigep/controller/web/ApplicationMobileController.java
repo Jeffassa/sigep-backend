@@ -40,6 +40,7 @@ public class ApplicationMobileController {
 
     private final ApplicationMobileService service;
     private final ClientIpResolver clientIpResolver;
+    private final ci.esatic.sigep.service.frequentation.FrequentationService frequentation;
 
     private final Cache<String, AtomicInteger> compteurs = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofHours(1)).maximumSize(50_000).build();
@@ -55,6 +56,7 @@ public class ApplicationMobileController {
         }
 
         ApplicationMobile app = courante.get();
+        frequentation.telechargement(request, CHEMIN);
         StreamingResponseBody corps = sortie -> service.ecrire(app, sortie);
         return ResponseEntity.ok()
                 .contentType(TYPE_APK)

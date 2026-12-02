@@ -37,6 +37,8 @@
     <meta name="theme-color" content="#0f2f5f"/>
     <script th:nonce="${cspNonce}" th:if="${plausibleDomain}" defer th:data-domain="${plausibleDomain}"
             src="https://plausible.io/js/script.js"></script>
+    <!-- Fréquentation mesurée par SIGEP lui-même : ni cookie, ni service tiers (voir frequentation.js) -->
+    <script th:nonce="${cspNonce}" defer th:src="@{/js/frequentation.js}" src="/js/frequentation.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>

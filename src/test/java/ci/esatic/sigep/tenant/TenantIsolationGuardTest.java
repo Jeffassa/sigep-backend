@@ -60,7 +60,11 @@ class TenantIsolationGuardTest {
                    "AnnuaireEtablissement", "AnnuaireCollecte",
                    // Listes officielles des etablissements autorises par l'Etat (MESRS, MENA) :
                    // donnees publiques, communes a toutes les inscriptions ; aucun client n'y figure.
-                   "EtablissementOfficiel", "ImportOfficiel");
+                   "EtablissementOfficiel", "ImportOfficiel",
+                   // Frequentation du site public (pages vues, telechargements de l'APK) et cle
+                   // du jour de ses empreintes : le site n'appartient a aucun etablissement, et
+                   // seul le super-administrateur lit ces chiffres ; aucun client n'y figure.
+                   "Frequentation", "CleFrequentation");
 
     /**
      * Requêtes natives autorisées à ne pas filtrer par établissement.
