@@ -33,6 +33,7 @@ public class AlerteWebController {
     private final ci.esatic.sigep.repository.EmargementRepository emargementRepository;
     private final ci.esatic.sigep.service.EmargementService emargementService;
     private final ci.esatic.sigep.service.SeanceService seanceService;
+    private final ci.esatic.sigep.repository.TelephoneConfianceRepository telephoneRepository;
 
     @GetMapping("/admin/alertes")
     public String alertes(Model model) {
@@ -45,6 +46,8 @@ public class AlerteWebController {
         model.addAttribute("emargementsHorsLigne",
                 emargementRepository.findEmargementsHorsLigneEnAttente().stream().limit(50).toList());
         model.addAttribute("seancesAValider", seanceService.getSeancesAValider());
+        model.addAttribute("telephonesEnAttente",
+                telephoneRepository.countByStatut(ci.esatic.sigep.entity.StatutTelephone.EN_ATTENTE));
         model.addAttribute("salles", salleRepository.findAll());
         return "admin/alertes";
     }
@@ -56,7 +59,7 @@ public class AlerteWebController {
             seanceService.validerImport(id);
             ra.addFlashAttribute("success", "Séance acceptée : l'enseignant peut l'émarger.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
     }
@@ -65,7 +68,7 @@ public class AlerteWebController {
     @PostMapping("/admin/seances/valider-tout")
     public String validerToutesLesSeances(RedirectAttributes ra) {
         int n = seanceService.validerTousLesImports();
-        ra.addFlashAttribute("success", n + " séance(s) acceptée(s).");
+        ra.addFlashAttribute("success", n == 1 ? "1 séance acceptée." : n + " séances acceptées.");
         return "redirect:/admin/alertes";
     }
 
@@ -76,7 +79,7 @@ public class AlerteWebController {
             seanceService.refuserImport(id);
             ra.addFlashAttribute("success", "Séance écartée.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
     }
@@ -86,12 +89,12 @@ public class AlerteWebController {
     public String accepterRattrapage(@PathVariable Long id, @RequestParam Long salleId, RedirectAttributes ra) {
         try {
             Salle salle = salleRepository.findById(salleId)
-                    .orElseThrow(() -> new IllegalArgumentException("Salle introuvable"));
+                    .orElseThrow(() -> new IllegalArgumentException("Cette salle n'existe plus. Choisissez-en une autre."));
             rattrapageService.accepterAvecSalle(id, salle);
             ra.addFlashAttribute("success",
-                    "Demande acceptee : seance de rattrapage creee, enseignant notifie par email.");
+                    "Rattrapage accepté : la séance est créée et l'enseignant est prévenu par e-mail.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
     }
@@ -101,9 +104,9 @@ public class AlerteWebController {
     public String refuserRattrapage(@PathVariable Long id, RedirectAttributes ra) {
         try {
             rattrapageService.refuser(id);
-            ra.addFlashAttribute("success", "Demande refusee : enseignant notifie par email.");
+            ra.addFlashAttribute("success", "Rattrapage refusé : l'enseignant est prévenu par e-mail.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
     }
@@ -113,9 +116,9 @@ public class AlerteWebController {
     public String validerHorsLigne(@PathVariable Long id, RedirectAttributes ra) {
         try {
             emargementService.validerHorsLigne(id);
-            ra.addFlashAttribute("success", "Emargement hors-ligne valide : presence confirmee.");
+            ra.addFlashAttribute("success", "Émargement hors ligne validé : la présence est confirmée.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
     }
@@ -125,10 +128,22 @@ public class AlerteWebController {
     public String refuserHorsLigne(@PathVariable Long id, RedirectAttributes ra) {
         try {
             emargementService.refuserHorsLigne(id);
-            ra.addFlashAttribute("success", "Emargement hors-ligne refuse : seance a regulariser.");
+            ra.addFlashAttribute("success", "Émargement hors ligne refusé : la séance reste à régulariser.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Erreur : " + e.getMessage());
+            ra.addFlashAttribute("error", raison(e));
         }
         return "redirect:/admin/alertes";
+    }
+
+    /**
+     * Ce qu'on dit quand une action échoue. Les refus métier portent déjà une phrase écrite pour
+     * l'administrateur ; une panne technique, elle, ne doit pas lui montrer son message brut.
+     */
+    private static String raison(Exception e) {
+        if ((e instanceof IllegalArgumentException || e instanceof IllegalStateException)
+                && e.getMessage() != null && !e.getMessage().isBlank()) {
+            return e.getMessage();
+        }
+        return "L'action n'a pas pu aboutir. Réessayez dans un instant.";
     }
 }

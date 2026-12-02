@@ -57,6 +57,10 @@ public class Emargement implements TenantScoped {
     @Column(columnDefinition = "TEXT")
     private String qrTokenUtilise;
 
+    // Téléphone de confiance qui a signé l'émargement ; null s'il n'y en a pas eu.
+    @Column(name = "telephone_id")
+    private Long telephoneId;
+
     // Multi-tenant : établissement propriétaire (isolation + estampillage automatique).
     @Column(name = "etablissement_id")
     private Long etablissementId;

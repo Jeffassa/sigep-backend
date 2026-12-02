@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('SIGEP | Téléphones de confiance')}"></head>
+<body>
+
+<div th:replace="~{admin/fragments :: topbar('')}"></div>
+
+<main class="max-w-[1240px] mx-auto px-5 md:px-8 py-10 pb-36"
+      th:with="etab=${tableau.etablissement}, exige=${tableau.etablissement.telephoneExige}">
+
+    <div class="mb-8" data-reveal>
+        <p class="surtitre">Émargement</p>
+        <h1 class="titre-page">Téléphones de confiance</h1>
+        <p class="chapeau">Chaque enseignant émarge avec son téléphone, que vous validez une fois. Un mot de passe
+            prêté ne suffit plus : il faut aussi ce téléphone, et l'empreinte de son titulaire, ou le code du
+            téléphone s'il n'a pas de lecteur d'empreinte.</p>
+    </div>
+
+    <div data-flash th:if="${success}" class="feuille mb-5 flex items-center gap-2 text-[13px]" data-reveal
+         style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)">
+        <svg th:replace="~{admin/fragments :: coche}"></svg><span th:text="${success}">OK</span>
+    </div>
+    <div data-flash th:if="${error}" class="feuille mb-5 flex items-center gap-2 text-[13px]" data-reveal
+         style="background:rgba(178,74,46,.12);border-color:rgba(178,74,46,.35)">
+        <span th:text="${error}">Erreur</span>
+    </div>
+
+    <!-- Réglage -->
+    <div class="feuille flex flex-col gap-4" data-reveal>
+        <div>
+            <h2 class="titre-section">Exiger le téléphone de confiance</h2>
+            <p class="text-muted text-[13px] mt-1" th:unless="${exige}">
+                Aujourd'hui, un émargement est accepté depuis n'importe quel téléphone connecté au compte de
+                l'enseignant. Exigez le téléphone de confiance quand vos enseignants ont activé et fait valider
+                le leur : <strong th:text="${tableau.actifs + ' sur ' + tableau.enseignants.size()}">0 sur 0</strong>
+                l'ont fait.
+            </p>
+            <p class="text-muted text-[13px] mt-1" th:if="${exige}">
+                Exigé depuis le <span th:text="${#temporals.format(etab.telephoneExigeLe, 'dd/MM/yyyy à HH:mm')}">--</span>
+                <span th:if="${etab.telephoneExigePar}" th:text="${'par ' + etab.telephoneExigePar}"></span>.
+                Seuls les émargements signés par le téléphone validé de l'enseignant sont acceptés.
+            </p>
+            <p class="text-muted text-[13px] mt-2" th:unless="${etab.zoneDefinie}">
+                Il faut d'abord une zone d'émargement : le téléphone prouve qui émarge, la zone prouve qu'il est
+                sur place. <a th:href="@{/admin/ecran-emargement#zone}" class="underline">Définir la zone</a>.
+            </p>
+        </div>
+        <form th:unless="${exige}" th:action="@{/admin/telephones/exiger}" method="post"
+              th:attr="data-confirm=${'Exiger le téléphone de confiance ? Les ' + (tableau.enseignants.size() - tableau.actifs) + ' enseignants sans téléphone validé ne pourront plus émarger avant de l’avoir activé.'}">
+            <input type="hidden" name="actif" value="true"/>
+            <button type="submit" th:disabled="${!etab.zoneDefinie}"
+                    class="btn btn-gold h-11 px-5 flex items-center gap-2 w-fit text-[13px] font-medium">
+                <span class="material-symbols-rounded text-[18px]">verified_user</span> Exiger le téléphone de confiance
+            </button>
+        </form>
+        <form th:if="${exige}" th:action="@{/admin/telephones/exiger}" method="post"
+              data-confirm="Ne plus exiger le téléphone de confiance ? Un mot de passe prêté suffira de nouveau à émarger.">
+            <input type="hidden" name="actif" value="false"/>
+            <button type="submit" class="btn glass h-11 px-5 rounded-2xl flex items-center gap-2 w-fit text-[13px] font-medium">
+                <span class="material-symbols-rounded text-[18px]">remove_moderator</span> Ne plus l'exiger
+            </button>
+        </form>
+        <p class="text-muted text-[12px]">
+            Les enseignants activent leur téléphone dans l'application SIGEP 1.3.0 ou plus récente, rubrique
+            Profil, Téléphone de confiance. SIGEP ne reçoit ni empreinte ni code : la puce du téléphone les
+            vérifie elle-même, et ne transmet qu'une signature.
+        </p>
+    </div>
+
+    <!-- Demandes -->
+    <section id="demandes" class="chapitre" data-reveal>
+        <div class="chapitre-tete">
+            <div>
+                <h2 class="titre-section">Téléphones à valider</h2>
+                <p class="chapitre-note mb-0">Validez en présence de l'enseignant : le code affiché sur son téléphone
+                    doit être celui de cette page. S'il diffère, la demande vient d'un autre téléphone.</p>
+            </div>
+            <form th:if="${tableau.completsAValider > 0}" th:action="@{/admin/telephones/valider-certifies}" method="post"
+                  th:attr="data-confirm=${'Valider les ' + tableau.completsAValider + ' premiers téléphones certifiés avec empreinte, sans comparer leurs codes ?'}">
+                <button type="submit" class="btn btn-ink h-9 px-3 rounded-lg text-[12px] font-medium inline-flex items-center gap-1">
+                    <span class="material-symbols-rounded text-[16px]">done_all</span>
+                    <span th:text="${'Valider les ' + tableau.completsAValider + ' certifiés'}">Valider</span>
+                </button>
+            </form>
+        </div>
+        <p class="ligne-vide" th:if="${tableau.demandes.isEmpty()}">Aucun téléphone en attente.</p>
+        <div class="overflow-x-auto" th:unless="${tableau.demandes.isEmpty()}">
+            <table class="registre">
+                <thead><tr>
+                    <th>Enseignant</th>
+                    <th>Téléphone</th>
+                    <th>Code</th>
+                    <th>Garanties</th>
+                    <th>Demande</th>
+                    <th class="text-right">Décision</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="t : ${tableau.demandes}">
+                    <td>
+                        <p class="text-[14px] font-medium" th:text="${t.enseignant.prenom + ' ' + t.enseignant.nom}">Nom</p>
+                        <p class="font-mono text-[11px] text-muted" th:text="${t.enseignant.matricule}">MAT</p>
+                    </td>
+                    <td>
+                        <p class="text-[14px]" th:text="${t.nomAppareil}">Téléphone</p>
+                        <p class="text-[11px] text-muted" th:if="${t.versionAndroid}" th:text="${'Android ' + t.versionAndroid}">Android</p>
+                    </td>
+                    <td class="code text-[15px]" th:text="${t.code}">000 000</td>
+                    <td>
+                        <div class="flex flex-col gap-1 items-start">
+                            <span th:if="${t.certifie}" class="visa">CERTIFIÉ</span>
+                            <span th:unless="${t.certifie}" class="etat etat-alerte"
+                                  th:title="${t.raisonNonCertifie}">Non certifié</span>
+                            <th:block th:switch="${t.verification}">
+                                <span th:case="'EMPREINTE'" class="etat etat-discret">Empreinte à chaque émargement</span>
+                                <span th:case="'CODE'" class="etat etat-attente"
+                                      title="Pas de lecteur d'empreinte : la puce exige le code de verrouillage du téléphone.">Code du téléphone à chaque émargement</span>
+                                <span th:case="'AUCUNE'" class="etat etat-alerte">Ni empreinte ni code</span>
+                                <span th:case="*" class="etat etat-alerte">Vérification non attestée</span>
+                            </th:block>
+                            <span th:unless="${t.certifie}" class="text-[11px] text-muted" th:text="${t.raisonNonCertifie}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <p class="text-[13px]" th:text="${t.motif != null ? t.motif.libelle : ''}">Premier téléphone</p>
+                        <p class="text-[11px] text-muted" th:if="${t.motif != null and t.motif.name() == 'CLE_RENOUVELEE'}">
+                            Une empreinte a pu être ajoutée au téléphone : vérifiez que c'est celle de l'enseignant.</p>
+                        <p class="text-[11px] text-muted" th:if="${t.motif != null and t.motif.name() == 'CHANGEMENT'}">
+                            L'ancien téléphone cessera de fonctionner.</p>
+                        <p class="code text-[11px]" th:text="${#temporals.format(t.demandeLe, 'dd/MM/yyyy HH:mm')}">--</p>
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-2 justify-end">
+                            <form th:action="@{'/admin/telephones/' + ${t.id} + '/valider'}" method="post"
+                                  th:attr="data-confirm=${'Valider ce téléphone ? Vérifiez que l’application de ' + t.enseignant.prenom + ' affiche le code ' + t.code + '.'}">
+                                <button type="submit" class="btn btn-ink h-9 px-3 rounded-lg text-[12px] font-medium inline-flex items-center gap-1">
+                                    <span class="material-symbols-rounded text-[16px]">check</span> Valider
+                                </button>
+                            </form>
+                            <form th:action="@{'/admin/telephones/' + ${t.id} + '/refuser'}" method="post"
+                                  data-confirm="Refuser ce téléphone ?">
+                                <button type="submit" class="bouton-ligne">
+                                    <span class="material-symbols-rounded text-[16px]">close</span> Refuser
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Tous les enseignants -->
+    <section id="enseignants" class="chapitre" data-reveal>
+        <div class="chapitre-tete">
+            <div>
+                <h2 class="titre-section">Enseignants</h2>
+                <p class="chapitre-note mb-0">Retirez le téléphone d'un enseignant qui l'a perdu ou changé : il en
+                    activera un autre, que vous validerez.</p>
+            </div>
+        </div>
+        <p class="ligne-vide" th:if="${tableau.enseignants.isEmpty()}">Aucun enseignant.</p>
+        <div class="overflow-x-auto" th:unless="${tableau.enseignants.isEmpty()}">
+            <table class="registre">
+                <thead><tr>
+                    <th>Enseignant</th>
+                    <th>Téléphone de confiance</th>
+                    <th>Dernier émargement signé</th>
+                    <th class="text-right">Action</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="l : ${tableau.enseignants}">
+                    <td>
+                        <p class="text-[14px] font-medium" th:text="${l.enseignant.prenom + ' ' + l.enseignant.nom}">Nom</p>
+                        <p class="font-mono text-[11px] text-muted" th:text="${l.enseignant.matricule}">MAT</p>
+                    </td>
+                    <td>
+                        <th:block th:if="${l.actif != null}">
+                            <p class="text-[14px]">
+                                <span th:text="${l.actif.nomAppareil}">Téléphone</span>
+                                <span th:if="${l.actif.verification == 'CODE'}" class="etat etat-attente">Code du téléphone</span>
+                                <span th:if="${l.actif.verification == 'AUCUNE'}" class="etat etat-alerte">Ni empreinte ni code</span>
+                                <span th:unless="${l.actif.certifie}" class="etat etat-alerte">Non certifié</span>
+                            </p>
+                            <p class="code text-[11px]" th:text="${'Validé le ' + #temporals.format(l.actif.decideLe, 'dd/MM/yyyy')}">--</p>
+                        </th:block>
+                        <span th:if="${l.actif == null and l.enAttente != null}" class="etat etat-attente">En attente de validation</span>
+                        <span th:if="${l.actif == null and l.enAttente == null}" class="etat etat-discret">Aucun</span>
+                        <p th:if="${l.actif != null and l.enAttente != null}" class="text-[11px] text-muted">Un autre téléphone attend la validation.</p>
+                    </td>
+                    <td class="code" th:text="${l.actif != null and l.actif.derniereUtilisation != null
+                            ? #temporals.format(l.actif.derniereUtilisation, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                    <td>
+                        <div class="flex items-center gap-2 justify-end">
+                            <form th:if="${l.actif != null}" th:action="@{'/admin/telephones/' + ${l.actif.id} + '/retirer'}" method="post"
+                                  th:attr="data-confirm=${'Retirer le téléphone de ' + l.enseignant.prenom + ' ' + l.enseignant.nom + ' ? Il ne pourra plus émarger avec avant d’en avoir fait valider un.'}">
+                                <button type="submit" class="bouton-ligne">
+                                    <span class="material-symbols-rounded text-[16px]">phonelink_erase</span> Retirer
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{admin/fragments :: dock('')}"></div>
+<div th:replace="~{admin/fragments :: palette}"></div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+
+</body>
+</html>

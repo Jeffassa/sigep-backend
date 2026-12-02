@@ -17,6 +17,12 @@ spring:
         format_sql: false
 
 app:
+  # Pas d'appel a OpenStreetMap pendant les tests.
+  annuaire:
+    collecte-active: false
+  # Ni MESRS ni MENA pendant les tests.
+  officiels:
+    import-actif: false
   jwt:
     secret: dGVzdC1zZWNyZXQta2V5LWZvci1zaWdlcC10ZXN0cy1vbmx5LTI2Y2hhcnM=
     expiration: 86400000
@@ -24,6 +30,9 @@ app:
     qr-secret: dGVzdC1xci1zZWNyZXQta2V5LWZvci1zaWdlcC10ZXN0cy1vbmx5LTI2Yg==
   rapports:
     dossier: target/test-rapports
+  # Pas d'appel a Google pendant les tests (liste de revocation des attestations).
+  telephone:
+    revocation-active: false
   security:
     # Désactivé en test : le compteur en mémoire est partagé entre classes de test
     # (même contexte Spring) et déclencherait des 429 parasites sur les logins MockMvc.
